@@ -36,6 +36,23 @@ It provides a centralized dashboard to track applications, monitor progress, man
 - Socket.IO
 - node-cron
 
+## Screenshots
+
+### Dashboard
+![JobTrack Dashboard](screenshots/dashboard.png)
+
+### Applications
+![Applications Page](screenshots/applications.png)
+
+### Calendar
+![Calendar Page](screenshots/calendar.png)
+
+### Notifications
+![Notifications Page](screenshots/notifications.png)
+
+### Interview Preparation
+![Preparation Checklist](screenshots/preparation.png)
+
 ## Project Structure
 
 ```text
