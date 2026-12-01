@@ -15,16 +15,18 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const preparationRoutes = require("./routes/preparationRoutes");
 
-const notificationScheduler = require("./services/notificationScheduler");
-const startNotificationScheduler = notificationScheduler;
-const checkAndCreateNotifications =
-    notificationScheduler.checkAndCreateNotifications;
-
-const protect = require("./middleware/authMiddleware");
+const startNotificationScheduler = require("./services/notificationScheduler");
 
 const app = express();
 
-app.use(cors());
+// CORS configuration
+const corsOptions = {
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    credentials: true
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // API routes
@@ -34,6 +36,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/preparation", preparationRoutes);
 
+// Health check route
 app.get("/", (req, res) => {
     res.send("JobTrack API is running!");
 });
@@ -44,34 +47,14 @@ const server = http.createServer(app);
 // Attach Socket.IO
 const io = new Server(server, {
     cors: {
-        origin: "http://localhost:5173",
-        methods: ["GET", "POST"]
+        origin: process.env.FRONTEND_URL || "http://localhost:5173",
+        methods: ["GET", "POST"],
+        credentials: true
     }
 });
 
 // Make io accessible to other backend modules
 app.set("io", io);
-
-// TEMPORARY: Test real-time notifications
-app.post(
-    "/api/test-notifications/run",
-    protect,
-    async (req, res) => {
-        try {
-            await checkAndCreateNotifications(io);
-
-            res.json({
-                message: "Notification check triggered successfully"
-            });
-        } catch (error) {
-            console.error("Notification test failed:", error);
-
-            res.status(500).json({
-                message: "Notification test failed"
-            });
-        }
-    }
-);
 
 // Authenticate Socket.IO connections using JWT
 io.use((socket, next) => {
